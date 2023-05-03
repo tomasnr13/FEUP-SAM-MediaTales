@@ -1,0 +1,32 @@
+version: '3.9'
+
+services:
+  web:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend:/app
+      - ./data:/data
+    depends_on:
+      - db
+    environment:
+      - FLASK_ENV=development
+      - FLASK_APP=server.py
+      - DATABASE_URL=sqlite:///data/mydatabase.db
+
+  db:
+    image: busybox
+    command: /bin/sh -c "while :; do sleep 10; done"
+    volumes:
+      - ./data:/data
+
+  client:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+    environment:
+      - REACT_APP_API_URL=http://web:5000
+ 
