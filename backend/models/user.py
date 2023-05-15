@@ -1,15 +1,19 @@
-from schema.database import db
-from sqlalchemy.orm import validates
+from models.database import db
+from sqlalchemy.orm import validates, relationship
 import re
 
 
 class User(db.Model):
+    __tablename__ = 'users'
+
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(50), unique=True, nullable=False)
     email = db.Column(db.String(50), unique=True, nullable=False)
     password = db.Column(db.Text, nullable=False)
     picture = db.Column(db.Text, nullable=True)
     bio = db.Column(db.Text, nullable=True)
+
+    tales = relationship("Tale", back_populates="user")
 
     @validates("email")
     def validate_email(self, key, email) -> str:

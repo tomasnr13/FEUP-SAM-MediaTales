@@ -1,7 +1,7 @@
 from flask import Flask
 from flask_restx import Api, Resource, fields
-from schema.user import User
-from schema.database import db
+from models.user import User
+from models.database import db
 import os
 
 basedir = os.path.abspath(os.path.dirname(__file__))
@@ -17,7 +17,7 @@ user_model = api.model('User', {
    'email': fields.String(required=True),
    'password': fields.String(required=True),
    'picture': fields.String(required=False),
-   'bio': fields.String(required=False)
+   'bio': fields.String(required=False),
 })
 
 class CreateUserResource(Resource):
