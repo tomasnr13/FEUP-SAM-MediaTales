@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, request
 from flask_restx import Api, Resource, fields
 from models.user import User
 from models.database import db
@@ -12,25 +12,96 @@ app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{database_path}'
 db.init_app(app)
 api = Api(app)
 
+# Define the User data model for request parsing and response formatting
 user_model = api.model('User', {
+   'id': fields.Integer(readonly=True),
    'username': fields.String(required=True),
    'email': fields.String(required=True),
    'password': fields.String(required=True),
-   'picture': fields.String(required=False),
-   'bio': fields.String(required=False),
+   'picture': fields.String(),
+   'bio': fields.String()
 })
 
-class CreateUserResource(Resource):
-   @api.doc('create_user')
-   @api.expect(user_model)
+
+@api.route('/create-user')
+class UserResource(Resource):
+   @api.expect(user_model, validate=True)
    def post(self):
+      # Parse the request data
       data = api.payload
-      new_user = User(username=data['username'], email=data['email'], password=data['password'], picture=data['picture'], bio=data['bio'])
-      db.session.add(new_user)
-      db.session.commit()
-      return {'message': 'User created successfully'}, 201
-    
-api.add_resource(CreateUserResource, '/create_user')
+
+      # Create a new user object
+      new_user = User(
+         username=data['username'],
+         email=data['email'],
+         password=data['password'],
+         picture=data.get('picture'),
+         bio=data.get('bio')
+      )
+
+      try:
+         # Add the user to the database
+         db.session.add(new_user)
+         db.session.commit()
+      except Exception as e:
+         # Handle any errors that occurred during user creation
+         return {'message': 'Failed to create user', 'error': str(e)}, 500
+
+      # Return the created user in the response
+      return {'message': 'User created successfully', 'user': new_user.to_dict()}, 201
+
+
+@api.route('/users/<int:user_id>')
+class UserResource(Resource):
+   @api.marshal_with(user_model)
+   def get(self, user_id):
+      # Retrieve the user from the database by ID
+      user = User.query.get(user_id)
+
+      if not user:
+         return {'message': 'User not found'}, 404
+
+      return user
+   
+   @api.expect(user_model, validate=True)
+   @api.marshal_with(user_model)
+   def put(self, user_id):
+      # Retrieve the user from the database by ID
+      user = User.query.get(user_id)
+
+      if not user:
+         return {'message': 'User not found'}, 404
+
+      # Update the user object with the new data
+      user.username = api.payload['username']
+      user.email = api.payload['email']
+      user.password = api.payload['password']
+      user.picture = api.payload['picture']
+      user.bio = api.payload['bio']
+
+      try:
+         # Commit the changes to the database
+         db.session.commit()
+      except Exception as e:
+         return {'message': 'Failed to update user', 'error': str(e)}, 500
+
+      return user
+   
+   def delete(self, user_id):
+      # Retrieve the user from the database by ID
+      user = User.query.get(user_id)
+
+      if not user:
+         return {'message': 'User not found'}, 404
+
+      try:
+         # Delete the user from the database
+         db.session.delete(user)
+         db.session.commit()
+      except Exception as e:
+         return {'message': 'Failed to delete user', 'error': str(e)}, 500
+
+      return {'message': 'User deleted'}
 
 if __name__ == '__main__':
    with app.app_context():

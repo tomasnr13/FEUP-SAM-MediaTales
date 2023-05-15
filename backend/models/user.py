@@ -29,3 +29,14 @@ class User(db.Model):
         if len(password) < 8 or len(password) > 40:
             raise ValueError('invalid password length')
         return password
+    
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'username': self.username,
+            'email': self.email,
+            'password': self.password,
+            'picture': self.picture,
+            'bio': self.bio
+        }
+
