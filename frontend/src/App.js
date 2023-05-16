@@ -6,10 +6,18 @@ function App() {
 
   useEffect(() => {
     fetch("http://localhost:5000/users/1")
-      .then(res => res.json())
+      .then(res => {
+        if (res.status === 404) {
+          throw new Error('User not found');
+        }
+        return res.json();
+      })
       .then(data => {
         setData(data);
         console.log(data);
+      })
+      .catch(error => {
+        console.error(error);
       });
   }, []);
 
@@ -25,10 +33,9 @@ function App() {
           <p>Bio: {data.bio}</p>
         </div>
       ) : (
-        <p>Loading...</p>
+        <p>User not found</p>
       )}
     </div>
-  );
-}
+  )}
 
 export default App;

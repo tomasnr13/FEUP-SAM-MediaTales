@@ -2,8 +2,11 @@ from flask import Flask, request
 from flask_cors import CORS
 from flask_restx import Api, Resource, fields
 from werkzeug.security import generate_password_hash
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
 from models.user import User
 from models.tale import Tale
+from models.tale_component import TaleComponent
 from models.database import db
 import os
 
@@ -15,6 +18,13 @@ app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{database_path}'
 db.init_app(app)
 cors = CORS(app, resources={r"/*": {"origins": "*"}})
 api = Api(app)
+
+# Enable foreign key constraints for SQLite
+@event.listens_for(Engine, "connect")
+def enable_foreign_keys(dbapi_connection, connection_record):
+   cursor = dbapi_connection.cursor()
+   cursor.execute("PRAGMA foreign_keys=ON")
+   cursor.close()
 
 # Define the User data model for request parsing and response formatting
 user_model = api.model('User', {
@@ -33,6 +43,15 @@ tale_model = api.model('Tale', {
    'user_id': fields.Integer(required=True)
 })
 
+tale_component_model = api.model('TaleComponent', {
+   'id': fields.Integer(readonly=True),
+   'title': fields.String(required=True),
+   'description' : fields.String(),
+   'file': fields.String(),
+   'tale_id': fields.Integer(required=True)
+})
+
+# USER CRUD
 
 @api.route('/create-user')
 class UserResource(Resource):
@@ -114,6 +133,8 @@ class UserResource(Resource):
 
       return {'message': 'User deleted'}
    
+# TALE CRUD
+
 @api.route('/create-tale')
 class TaleResource(Resource):
    @api.expect(tale_model, validate=True)
@@ -121,7 +142,7 @@ class TaleResource(Resource):
       # Parse the request data
       data = api.payload
 
-      # Create a new user object
+      # Create a new tale object
       new_tale = Tale(
          title=data['title'],
          description=data['description'],
@@ -129,15 +150,173 @@ class TaleResource(Resource):
       )
 
       try:
-         # Add the user to the database
+         # Add the tale to the database
          db.session.add(new_tale)
          db.session.commit()
       except Exception as e:
-         # Handle any errors that occurred during user creation
+         # Handle any errors that occurred during tale creation
          return {'message': 'Failed to create tale', 'error': str(e)}, 500
 
-      # Return the created user in the response
-      return {'message': 'Tale created successfully', 'user': new_tale.to_dict()}, 201
+      # Return the created tale in the response
+      return {'message': 'Tale created successfully', 'tale': new_tale.to_dict()}, 201
+   
+@api.route('/tales/<int:tale_id>')
+class TaleResource(Resource):
+   @api.marshal_with(tale_model)
+   def get(self, tale_id):
+      # Retrieve the tale from the database by ID
+      tale = Tale.query.get(tale_id)
+
+      if not tale:
+         return {'message': 'Tale not found'}, 404
+
+      return tale
+   
+   @api.expect(tale_model, validate=True)
+   @api.marshal_with(tale_model)
+   def put(self, tale_id):
+      # Retrieve the tale from the database by ID
+      tale = Tale.query.get(tale_id)
+
+      if not tale:
+         return {'message': 'Tale not found'}, 404
+
+      # Update the tale object with the new data
+      tale.title = api.payload['title']
+      tale.description = api.payload['description']
+      tale.user_id = api.payload['user_id']
+
+      try:
+         # Commit the changes to the database
+         db.session.commit()
+      except Exception as e:
+         return {'message': 'Failed to update tale', 'error': str(e)}, 500
+
+      return tale
+   
+   def delete(self, tale_id):
+      # Retrieve the tale from the database by ID
+      tale = Tale.query.get(tale_id)
+
+      if not tale:
+         return {'message': 'Tale not found'}, 404
+
+      try:
+         # Delete the tale from the database
+         db.session.delete(tale)
+         db.session.commit()
+      except Exception as e:
+         return {'message': 'Failed to delete tale', 'error': str(e)}, 500
+
+      return {'message': 'Tale deleted'}
+   
+@api.route('/users/<int:user_id>/tales')
+class UserTalesResource(Resource):
+   @api.marshal_list_with(tale_model)
+   def get(self, user_id):
+      # Retrieve the user from the database by ID
+      user = User.query.get(user_id)
+
+      if not user:
+         return {'message': 'User not found'}, 404
+
+      # Retrieve the tales from the database for the specified user ID
+      tales = Tale.query.filter_by(user_id=user_id).all()
+
+      return tales
+   
+# TALE COMPONENT CRUD
+   
+@api.route('/create-tale-component')
+class TaleComponentResource(Resource):
+   @api.expect(tale_component_model, validate=True)
+   def post(self):
+      # Parse the request data
+      data = api.payload
+
+      # Create a new tale component object
+      new_tale_component = TaleComponent(
+         title=data['title'],
+         description=data['description'],
+         file=data['file'],
+         tale_id=data.get('tale_id')
+      )
+
+      try:
+         # Add the tale component to the database
+         db.session.add(new_tale_component)
+         db.session.commit()
+      except Exception as e:
+         # Handle any errors that occurred during tale component creation
+         return {'message': 'Failed to create tale component', 'error': str(e)}, 500
+
+      # Return the created tale component in the response
+      return {'message': 'Tale component created successfully', 'tale': new_tale_component.to_dict()}, 201
+   
+@api.route('/tale-components/<int:tale_component_id>')
+class TaleComponentResource(Resource):
+   @api.marshal_with(tale_component_model)
+   def get(self, tale_component_id):
+      # Retrieve the tale component from the database by ID
+      tale_component = TaleComponent.query.get(tale_component_id)
+
+      if not tale_component:
+         return {'message': 'Tale component not found'}, 404
+
+      return tale_component
+   
+   @api.expect(tale_component_model, validate=True)
+   @api.marshal_with(tale_component_model)
+   def put(self, tale_component_id):
+      # Retrieve the tale component from the database by ID
+      tale_component = TaleComponent.query.get(tale_component_id)
+
+      if not tale_component:
+         return {'message': 'Tale component not found'}, 404
+
+      # Update the tale component object with the new data
+      tale_component.title = api.payload['title']
+      tale_component.description = api.payload['description']
+      tale_component.file = api.payload['file']
+      tale_component.tale_id = api.payload['tale_id']
+
+      try:
+         # Commit the changes to the database
+         db.session.commit()
+      except Exception as e:
+         return {'message': 'Failed to update tale component', 'error': str(e)}, 500
+
+      return tale_component
+   
+   def delete(self, tale_component_id):
+      # Retrieve the tale component from the database by ID
+      tale_component = TaleComponent.query.get(tale_component_id)
+
+      if not tale_component:
+         return {'message': 'Tale component not found'}, 404
+
+      try:
+         # Delete the tale component from the database
+         db.session.delete(tale_component)
+         db.session.commit()
+      except Exception as e:
+         return {'message': 'Failed to delete tale component', 'error': str(e)}, 500
+
+      return {'message': 'Tale component deleted'}
+   
+@api.route('/tales/<int:tale_id>/tale-components')
+class TaleTaleComponentsResource(Resource):
+   @api.marshal_list_with(tale_component_model)
+   def get(self, tale_id):
+      # Retrieve the tale from the database by ID
+      tale = Tale.query.get(tale_id)
+
+      if not tale:
+         return {'message': 'Tale not found'}, 404
+      
+      tale_components = TaleComponent.query.filter_by(tale_id=tale_id).all()
+
+      return tale_components
 
 if __name__ == '__main__':
    with app.app_context():
