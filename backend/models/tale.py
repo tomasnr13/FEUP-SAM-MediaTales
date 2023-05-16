@@ -11,3 +11,11 @@ class Tale(db.Model):
 
     user = db.relationship('User', back_populates='tales')
     tale_components = db.relationship('TaleComponent', back_populates='tale', cascade='all, delete-orphan')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'title': self.title,
+            'description': self.description,
+            'user_id': self.user_id
+        }

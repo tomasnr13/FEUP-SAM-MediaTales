@@ -26,7 +26,7 @@ class User(db.Model):
         """
         Validator for field User password
         """
-        if len(password) < 8 or len(password) > 40:
+        if len(password) < 8:
             raise ValueError('invalid password length')
         return password
     

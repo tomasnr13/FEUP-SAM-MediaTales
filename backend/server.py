@@ -1,6 +1,9 @@
 from flask import Flask, request
+from flask_cors import CORS
 from flask_restx import Api, Resource, fields
+from werkzeug.security import generate_password_hash
 from models.user import User
+from models.tale import Tale
 from models.database import db
 import os
 
@@ -10,6 +13,7 @@ database_path = os.path.join(basedir, '..', 'data', 'database.db')
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{database_path}'
 db.init_app(app)
+cors = CORS(app, resources={r"/*": {"origins": "*"}})
 api = Api(app)
 
 # Define the User data model for request parsing and response formatting
@@ -20,6 +24,13 @@ user_model = api.model('User', {
    'password': fields.String(required=True),
    'picture': fields.String(),
    'bio': fields.String()
+})
+
+tale_model = api.model('Tale', {
+   'id': fields.Integer(readonly=True),
+   'title': fields.String(required=True),
+   'description' : fields.String(),
+   'user_id': fields.Integer(required=True)
 })
 
 
@@ -34,7 +45,7 @@ class UserResource(Resource):
       new_user = User(
          username=data['username'],
          email=data['email'],
-         password=data['password'],
+         password=generate_password_hash(data['password']),
          picture=data.get('picture'),
          bio=data.get('bio')
       )
@@ -102,6 +113,31 @@ class UserResource(Resource):
          return {'message': 'Failed to delete user', 'error': str(e)}, 500
 
       return {'message': 'User deleted'}
+   
+@api.route('/create-tale')
+class TaleResource(Resource):
+   @api.expect(tale_model, validate=True)
+   def post(self):
+      # Parse the request data
+      data = api.payload
+
+      # Create a new user object
+      new_tale = Tale(
+         title=data['title'],
+         description=data['description'],
+         user_id=data.get('user_id')
+      )
+
+      try:
+         # Add the user to the database
+         db.session.add(new_tale)
+         db.session.commit()
+      except Exception as e:
+         # Handle any errors that occurred during user creation
+         return {'message': 'Failed to create tale', 'error': str(e)}, 500
+
+      # Return the created user in the response
+      return {'message': 'Tale created successfully', 'user': new_tale.to_dict()}, 201
 
 if __name__ == '__main__':
    with app.app_context():
