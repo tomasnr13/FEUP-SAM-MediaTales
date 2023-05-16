@@ -15,7 +15,7 @@ class TaleComponent(db.Model):
 
     @validates('description', 'file')
     def validate_fields(self, key, field):
-        if not self.description and not self.file is None:
+        if not self.description and not self.file:
             raise ValueError("Either description or file must have a value.")
         return field
     
