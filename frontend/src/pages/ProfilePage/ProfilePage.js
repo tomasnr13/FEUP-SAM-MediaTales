@@ -1,25 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { useParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import PageHeader from '../../components/PageHeader/PageHeader';
 import './ProfilePage.css';
 
 const ProfilePage = () => {
   const [user, setUser] = useState(null);
-  const { userId } = useParams();
+  const location = useLocation();
+  const username = location.pathname.split('/users/')[1];
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const response = await axios.get(`http://localhost:5000/users/${userId}`);
+        const response = await axios.get(`http://localhost:5000/users/${username}`);
         setUser(response.data);
       } catch (error) {
         console.error(error);
       }
-    };
+    };    
 
     fetchUser();
-  }, [userId]);
+  }, [username]);
 
   if (!user) {
     return <div>Loading...</div>;

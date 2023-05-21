@@ -111,20 +111,24 @@ class CreateUserResource(Resource):
    def allowed_file(self, filename):
       return '.' in filename and \
             filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+   
 
-
-@api.route('/users/<int:user_id>')
-class UserResource(Resource):
+@api.route('/users/<string:username>')
+class UserUsernameResource(Resource):
    @api.marshal_with(user_model)
-   def get(self, user_id):
-      # Retrieve the user from the database by ID
-      user = User.query.get(user_id)
+   def get(self, username):
+      # Retrieve the user from the database by username
+      user = User.query.filter_by(username=username).first()
 
       if not user:
          return {'message': 'User not found'}, 404
 
       return user
-   
+
+
+
+@api.route('/users/<int:user_id>')
+class UserResource(Resource):
    @api.expect(user_model, validate=True)
    @api.marshal_with(user_model)
    def put(self, user_id):

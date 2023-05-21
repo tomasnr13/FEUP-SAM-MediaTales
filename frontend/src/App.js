@@ -6,7 +6,7 @@ const App = () => {
   return (
     <Router>
       <Routes>
-        <Route path="/users/:userId" element={<ProfilePage />} />
+        <Route path="/users/:username" element={<ProfilePage />} />
       </Routes>
     </Router>
   );
