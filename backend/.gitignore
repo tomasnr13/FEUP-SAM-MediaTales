@@ -1,1 +1,3 @@
 __pycache__
+profile_pics/*
+!profile_pics/.gitkeep 

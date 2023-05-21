@@ -1,6 +1,7 @@
-from flask import Flask, request
+from flask import Flask, send_file
 from flask_cors import CORS
 from flask_restx import Api, Resource, fields
+from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
@@ -9,15 +10,26 @@ from models.tale import Tale
 from models.tale_component import TaleComponent
 from models.database import db
 import os
+import shutil
 
 basedir = os.path.abspath(os.path.dirname(__file__))
+current_dir = os.path.dirname(os.path.abspath(__file__))
+
+
 database_path = os.path.join(basedir, '..', 'data', 'database.db')
+
+
+UPLOAD_FOLDER = os.path.join(current_dir, 'profile_pics')
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}  
+
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{database_path}'
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 db.init_app(app)
 cors = CORS(app, resources={r"/*": {"origins": "*"}})
 api = Api(app)
+
 
 # Enable foreign key constraints for SQLite
 @event.listens_for(Engine, "connect")
@@ -54,7 +66,7 @@ tale_component_model = api.model('TaleComponent', {
 # USER CRUD
 
 @api.route('/create-user')
-class UserResource(Resource):
+class CreateUserResource(Resource):
    @api.expect(user_model, validate=True)
    def post(self):
       # Parse the request data
@@ -65,9 +77,25 @@ class UserResource(Resource):
          username=data['username'],
          email=data['email'],
          password=generate_password_hash(data['password']),
-         picture=data.get('picture'),
          bio=data.get('bio')
       )
+
+      # Save the profile picture if provided
+      if 'picture' in data:
+         picture_path = data['picture']
+         if self.allowed_file(picture_path):
+            # Get the original file name and extension
+            filename = secure_filename(data['username'] + 'profile_picture')  # Or use any desired filename
+            _, file_extension = os.path.splitext(picture_path)
+
+            # Generate the destination file path with the correct extension
+            destination_path = os.path.join(UPLOAD_FOLDER, filename + file_extension)
+
+            # Copy the image file from the source path to the destination path
+            shutil.copyfile(picture_path, os.path.join(app.config['UPLOAD_FOLDER'], destination_path))
+
+            new_user.picture = destination_path
+
 
       try:
          # Add the user to the database
@@ -79,6 +107,10 @@ class UserResource(Resource):
 
       # Return the created user in the response
       return {'message': 'User created successfully', 'user': new_user.to_dict()}, 201
+
+   def allowed_file(self, filename):
+      return '.' in filename and \
+            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
 @api.route('/users/<int:user_id>')
@@ -132,6 +164,10 @@ class UserResource(Resource):
          return {'message': 'Failed to delete user', 'error': str(e)}, 500
 
       return {'message': 'User deleted'}
+   
+@app.route('/profile_pics/<path:filename>')
+def serve_profile_picture(filename):
+   return send_file(filename)
    
 # TALE CRUD
 
