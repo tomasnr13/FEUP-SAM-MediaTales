@@ -10,7 +10,7 @@ class User(db.Model):
     username = db.Column(db.String(50), unique=True, nullable=False)
     email = db.Column(db.String(50), unique=True, nullable=False)
     password = db.Column(db.Text, nullable=False)
-    picture = db.Column(db.Text, nullable=True)
+    picture = db.Column(db.Text, nullable=False)
     bio = db.Column(db.Text, nullable=True)
 
     tales = relationship("Tale", back_populates="user")

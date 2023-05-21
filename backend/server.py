@@ -19,7 +19,7 @@ current_dir = os.path.dirname(os.path.abspath(__file__))
 database_path = os.path.join(basedir, '..', 'data', 'database.db')
 
 
-UPLOAD_FOLDER = os.path.join(current_dir, 'profile_pics')
+UPLOAD_FOLDER = os.path.join(basedir, 'profile_pics')
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}  
 
 
@@ -92,7 +92,7 @@ class CreateUserResource(Resource):
             destination_path = os.path.join(UPLOAD_FOLDER, filename + file_extension)
 
             # Copy the image file from the source path to the destination path
-            shutil.copyfile(picture_path, os.path.join(app.config['UPLOAD_FOLDER'], destination_path))
+            shutil.copyfile(picture_path, destination_path)
 
             new_user.picture = destination_path
 
