@@ -1,3 +1,5 @@
 __pycache__
 profile_pics/*
 !profile_pics/.gitkeep 
+tale_files/*
+tale_files/.gitkeep 

@@ -29,9 +29,17 @@ const ProfilePage = () => {
   return (
     <div>
       <PageHeader user={user} />
-      <img src={`http://localhost:5000/profile_pics/${user.picture}`} alt="Profile"></img>
-      <h1>{user.username}</h1>
-      <h2>{user.bio}</h2>
+      <div className="profile-info">
+        <div className="attribute">
+          <img className="profile-pic" src={`http://localhost:5000/profile_pics/${user.picture}`} alt="Profile" />
+        </div>
+        <div className="attribute" id="username">
+          <h1>{user.username}</h1>
+        </div>
+        <div className="attribute" id="bio">
+          <h2>{user.bio}</h2>
+        </div>
+      </div>
     </div>
   );
 };

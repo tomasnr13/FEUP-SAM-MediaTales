@@ -20,12 +20,14 @@ database_path = os.path.join(basedir, '..', 'data', 'database.db')
 
 
 UPLOAD_FOLDER = os.path.join(basedir, 'profile_pics')
+TALE_FOLDER = os.path.join(basedir, 'tale_files')
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}  
 
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{database_path}'
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.config['TALE_FOLDER'] = TALE_FOLDER
 db.init_app(app)
 cors = CORS(app, resources={r"/*": {"origins": "*"}})
 api = Api(app)
@@ -278,9 +280,23 @@ class TaleComponentResource(Resource):
       new_tale_component = TaleComponent(
          title=data['title'],
          description=data['description'],
-         file=data['file'],
          tale_id=data.get('tale_id')
       )
+
+      if 'file' in data:
+         file_path = data['file']
+         if self.allowed_file(file_path):
+            # Get the original file name and extension
+            filename = secure_filename(str(data['tale_id']) + 'tale_component')  # Or use any desired filename
+            _, file_extension = os.path.splitext(file_path)
+
+            # Generate the destination file path with the correct extension
+            destination_path = os.path.join(TALE_FOLDER, filename + file_extension)
+
+            # Copy the image file from the source path to the destination path
+            shutil.copyfile(file_path, destination_path)
+
+            new_tale_component.file = destination_path
 
       try:
          # Add the tale component to the database
@@ -292,6 +308,14 @@ class TaleComponentResource(Resource):
 
       # Return the created tale component in the response
       return {'message': 'Tale component created successfully', 'tale': new_tale_component.to_dict()}, 201
+   
+   def allowed_file(self, filename):
+      return '.' in filename and \
+            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+   
+@app.route('/tale_files/<path:filename>')
+def serve_tale_file(filename):
+   return send_file(filename)
    
 @api.route('/tale-components/<int:tale_component_id>')
 class TaleComponentResource(Resource):

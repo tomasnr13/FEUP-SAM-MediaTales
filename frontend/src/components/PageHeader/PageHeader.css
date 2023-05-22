@@ -12,12 +12,11 @@ body {
 }
 
 .header-text {
-    font-size: 75px; 
-    text-align: center; 
-    color: white; 
-    margin: 0; 
-    margin-left: auto; 
-    margin-right: auto;
+    font-size: 75px;
+    text-align: center;
+    color: white;
+    margin: 0;
+    margin-right: 0;
 }
 
 .pic-div {
