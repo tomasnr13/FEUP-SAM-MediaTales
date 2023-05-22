@@ -174,6 +174,17 @@ class UserResource(Resource):
 @app.route('/profile_pics/<path:filename>')
 def serve_profile_picture(filename):
    return send_file(filename)
+
+@api.route('/user-id/<string:username>')
+class UserIdResource(Resource):
+   def get(self, username):
+      # Retrieve the user from the database by username
+      user = User.query.filter_by(username=username).first()
+
+      if not user:
+         return {'message': 'User not found'}, 404
+
+      return {'user_id': user.id}
    
 # TALE CRUD
 

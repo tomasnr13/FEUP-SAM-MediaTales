@@ -33,3 +33,17 @@
   font-size: smaller;
   padding-left: 15px;
 }
+
+.tales-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.card {
+  width: 300px; 
+  margin: 10px;
+}
+

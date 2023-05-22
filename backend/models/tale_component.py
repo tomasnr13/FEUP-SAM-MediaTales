@@ -6,8 +6,8 @@ class TaleComponent(db.Model):
     __tablename__ = 'tale_components'
 
     id = db.Column(db.Integer, primary_key=True)
-    title = db.Column(db.String(100), unique=False, nullable=False)
-    description = db.Column(db.Text, unique=False, nullable=False)
+    title = db.Column(db.String(50), unique=False, nullable=False)
+    description = db.Column(db.String(200), unique=False, nullable=False)
     file = db.Column(db.Text, unique=False, nullable=True)
     tale_id = db.Column(db.Integer, db.ForeignKey('tales.id'), nullable=False)
 
