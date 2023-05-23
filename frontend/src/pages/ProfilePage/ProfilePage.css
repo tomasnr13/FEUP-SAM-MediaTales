@@ -1,8 +1,12 @@
-* { 
-  -moz-box-sizing: border-box; 
-  -webkit-box-sizing: border-box; 
-   box-sizing: border-box; 
-} 
+* {
+  -moz-box-sizing: border-box;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+.profile-page {
+  display: flex;
+}
 
 .profile-info {
   display: flex;
@@ -10,12 +14,13 @@
   align-items: flex-end;
   width: 300px;
   margin-left: auto;
+  margin-right: 30px;
+  height: 100vh;
 }
 
 .attribute {
-  background-color: #64C29B;
+  background-color: #64c29b;
   color: white;
-  margin-bottom: 0; 
   width: 100%;
 }
 
@@ -31,19 +36,31 @@
 
 #bio {
   font-size: smaller;
-  padding-left: 15px;
+  text-align: center;
+}
+
+#follow {
+  border-width: 0px;
+}
+
+#follow:hover {
+  background-color: #458973; 
+}
+
+#follow:active {
+  background-color: #9adcbf; 
 }
 
 .tales-container {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-start;
+  justify-content: space-between;
   align-items: flex-start;
   gap: 20px;
+  flex-grow: 1;
 }
 
 .card {
-  width: 300px; 
+  width: 300px;
   margin: 10px;
 }
-

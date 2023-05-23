@@ -10,6 +10,7 @@ const ProfilePage = () => {
   const [tales, setTales] = useState([]);
   const location = useLocation();
   const username = location.pathname.split('/users/')[1];
+  const [isFollowed, setIsFollowed] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -31,28 +32,39 @@ const ProfilePage = () => {
     return <div>Loading...</div>;
   }
 
+  const handleFollow = () => {
+    setIsFollowed(!isFollowed);
+  };
+
   return (
     <div>
-      <div>
+      <div className='header'>
         <PageHeader user={user} />
-        <div className="profile-info">
-          <div className="attribute">
-            <img className="profile-pic" src={`http://localhost:5000/profile_pics/${user.picture}`} alt="Profile" />
-          </div>
-          <div className="attribute" id="username">
-            <h1>{user.username}</h1>
-          </div>
-          <div className="attribute" id="bio">
-            <h2>{user.bio}</h2>
+      </div>
+      <div className='profile-page'>
+        <div>
+          <div className="profile-info">
+            <div className="attribute">
+              <img className="profile-pic" src={`http://localhost:5000/profile_pics/${user.picture}`} alt="Profile" />
+            </div>
+            <div className="attribute" id="username">
+              <h1>{user.username}</h1>
+            </div>
+            <div className="attribute" id="bio">
+              <h2>{user.bio}</h2>
+            </div>
+            <button className={`attribute ${isFollowed ? 'followed' : ''}`} id="follow" onClick={handleFollow}>
+              {isFollowed ? 'Unfollow' : '❤ Follow'}
+            </button>
           </div>
         </div>
-      </div>
-        
-      <div>
-        <div className="tales-container">
-          {tales.map((tale) => (
-            <TaleCard key={tale.id} tale={tale} username={user.username} />
-          ))}
+
+        <div>
+          <div className="tales-container">
+            {tales.map((tale) => (
+              <TaleCard key={tale.id} tale={tale} username={user.username} />
+            ))}
+          </div>
         </div>
       </div>
     </div>
