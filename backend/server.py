@@ -1,4 +1,5 @@
-from flask import Flask, request
+from flask import Flask, request, jsonify
+from flask_bcrypt import generate_password_hash, check_password_hash
 from flask_cors import CORS
 from flask_restx import Api, Resource, fields
 from werkzeug.security import generate_password_hash
@@ -79,6 +80,24 @@ class UserResource(Resource):
 
       # Return the created user in the response
       return {'message': 'User created successfully', 'user': new_user.to_dict()}, 201
+
+# @api.route('/login', methods=['POST'])
+# def login():
+#     data = request.get_json()
+#     username = data['username']
+#     password = data['password']
+    
+#     # Find the user based on the username
+#     user = User.query.filter_by(username=username).first()
+    
+#     # Check if the user exists and the password is correct
+#     if not user or not check_password_hash(user.password, password):
+#         return jsonify({'message': 'Invalid username or password'}), 401
+    
+#     # TODO: Generate and return a JWT token for authentication
+#     # You can use a library like Flask-JWT or Flask-User for this step
+    
+#     return jsonify({'message': 'Login successful'})
 
 
 @api.route('/users/<int:user_id>')

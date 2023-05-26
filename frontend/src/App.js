@@ -1,41 +1,19 @@
 import React, { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import './App.css';
 
+import RegisterPage from './pages/RegisterPage.jsx';
+import UserPage from './pages/UserPage.jsx';
+
 function App() {
-  const [data, setData] = useState(null);
-
-  useEffect(() => {
-    fetch("http://localhost:5000/users/1")
-      .then(res => {
-        if (res.status === 404) {
-          throw new Error('User not found');
-        }
-        return res.json();
-      })
-      .then(data => {
-        setData(data);
-        console.log(data);
-      })
-      .catch(error => {
-        console.error(error);
-      });
-  }, []);
-
   return (
-    <div>
-      {data ? (
-        <div>
-          <p>ID: {data.id}</p>
-          <p>Username: {data.username}</p>
-          <p>Email: {data.email}</p>
-          <p>Password: {data.password}</p>
-          <p>Picture: {data.picture}</p>
-          <p>Bio: {data.bio}</p>
-        </div>
-      ) : (
-        <p>User not found</p>
-      )}
-    </div>
-  )}
+    <Router>
+      <Routes>
+        <Route exact path="/" element={<UserPage/>} />
+        <Route path="/register" element={<RegisterPage/>} />
+      </Routes>
+    </Router>
+  );
+}
 
 export default App;
