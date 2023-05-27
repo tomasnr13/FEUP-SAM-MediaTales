@@ -19,15 +19,15 @@ body {
     margin-right: 0;
 }
 
-.pic-div {
-    display: flex;
-    align-items: center;
-    margin-left: auto;
-}
-
 .pic {
     border-radius: 50%; 
     width: 100px; 
     height: 100px; 
     margin-right: 10px;
+}
+
+.pic-div {
+    border: none; 
+    padding: 0; 
+    background: transparent; 
 }

@@ -1,3 +1,7 @@
+.card {
+  border: none;
+}
+
 .username {
     background-color: #64C29B;
     padding: 10px;

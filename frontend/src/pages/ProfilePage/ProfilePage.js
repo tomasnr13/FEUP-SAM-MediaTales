@@ -29,7 +29,7 @@ const ProfilePage = () => {
   }, [username]);
 
   if (!user) {
-    return <div>Loading...</div>;
+    return <div>This user does not exist!</div>;
   }
 
   const handleFollow = () => {
@@ -42,29 +42,28 @@ const ProfilePage = () => {
         <PageHeader user={user} />
       </div>
       <div className='profile-page'>
-        <div>
-          <div className="profile-info">
-            <div className="attribute">
-              <img className="profile-pic" src={`http://localhost:5000/profile_pics/${user.picture}`} alt="Profile" />
-            </div>
-            <div className="attribute" id="username">
-              <h1>{user.username}</h1>
-            </div>
-            <div className="attribute" id="bio">
-              <h2>{user.bio}</h2>
-            </div>
-            <button className={`attribute ${isFollowed ? 'followed' : ''}`} id="follow" onClick={handleFollow}>
-              {isFollowed ? 'Unfollow' : 'Follow'}
-            </button>
+        
+        <div className="profile-info">
+          <div>
+            <img className="profile-pic" src={`http://localhost:5000/profile_pics/${user.picture}`} alt="Profile" />
           </div>
+          <div className="attribute" id="username">
+            <p>{user.username}</p>
+          </div>
+          <div className="attribute" id="bio">
+            <p>{user.bio}</p>
+          </div>
+          <button className='attribute' id="follow" onClick={handleFollow}>
+            {isFollowed ? 'Unfollow' : 'Follow'}
+          </button>
         </div>
+        
 
-        <div>
-          <div className="tales-container">
-            {tales.map((tale) => (
-              <TaleCard key={tale.id} tale={tale} username={user.username} />
-            ))}
-          </div>
+    
+        <div className="tales-container">
+          {tales.map((tale) => (
+            <TaleCard key={tale.id} tale={tale} username={user.username} />
+          ))}
         </div>
       </div>
     </div>
