@@ -54,7 +54,7 @@ const ProfilePage = () => {
               <h2>{user.bio}</h2>
             </div>
             <button className={`attribute ${isFollowed ? 'followed' : ''}`} id="follow" onClick={handleFollow}>
-              {isFollowed ? 'Unfollow' : '❤ Follow'}
+              {isFollowed ? 'Unfollow' : 'Follow'}
             </button>
           </div>
         </div>

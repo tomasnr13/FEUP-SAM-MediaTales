@@ -5,6 +5,7 @@ from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
+from models.follow import Follow
 from models.user import User
 from models.tale import Tale
 from models.tale_component import TaleComponent
@@ -185,6 +186,72 @@ class UserIdResource(Resource):
          return {'message': 'User not found'}, 404
 
       return {'user_id': user.id}
+   
+@api.route('/users/<int:follower_id>/follow/<int:followed_id>')
+class UserFollowResource(Resource):
+    def post(self, follower_id, followed_id):
+      # Retrieve the follower and followed users from the database
+      follower = User.query.get(follower_id)
+      followed = User.query.get(followed_id)
+
+      if not follower or not followed:
+         return {'message': 'User not found'}, 404
+
+      if follower == followed:
+         return {'message': 'Cannot follow yourself'}, 400
+
+      if followed in follower.followers:
+         return {'message': 'Already following this user'}, 400
+      
+      new_follow = Follow(follower_id=follower_id, followee_id=followed_id)
+
+      try:
+         # Add the relationship to the database
+         db.session.add(new_follow)
+         db.session.commit()
+      except Exception as e:
+         return {'message': 'Failed to follow user', 'error': str(e)}, 500
+
+      return {'message': 'User followed successfully'}
+
+    def delete(self, follower_id, followed_id):
+      # Retrieve the follower and followed users from the database
+      follower = User.query.get(follower_id)
+      followed = User.query.get(followed_id)
+      follow = Follow.query.filter_by(follower_id=follower_id, followee_id=followed_id).first()
+
+      if not follower or not followed:
+         return {'message': 'User not found'}, 404
+
+      try:
+         # Remove the relationship from the database
+         db.session.delete(follow)
+         db.session.commit()
+      except Exception as e:
+         return {'message': 'Failed to unfollow user', 'error': str(e)}, 500
+
+      return {'message': 'User unfollowed successfully'}
+    
+@api.route('/users/<int:user_id>/followees')
+class UserFolloweesResource(Resource):
+   def get(self, user_id):
+      # Retrieve the user from the database
+      user = User.query.get(user_id)
+      if not user:
+         return {'message': 'User not found'}, 404
+
+      # Retrieve the followees of the user
+      followees = user.followees
+
+      # Prepare the response data
+      followees_data = []
+      for followee in followees:
+         followees_data.append({
+               'id': followee.followee_id,
+         })
+
+      return {'followees': followees_data}
+
    
 # TALE CRUD
 
@@ -395,5 +462,6 @@ class TaleTaleComponentsResource(Resource):
 
 if __name__ == '__main__':
    with app.app_context():
+      #db.drop_all()
       db.create_all()
    app.run(debug=True)

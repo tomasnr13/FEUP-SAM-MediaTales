@@ -1,4 +1,5 @@
 from models.database import db
+from models.follow import Follow
 from sqlalchemy.orm import validates, relationship
 import re
 
@@ -14,6 +15,18 @@ class User(db.Model):
     bio = db.Column(db.String(200), nullable=True)
 
     tales = relationship("Tale", back_populates="user")
+
+    followers = db.relationship('Follow',
+                                foreign_keys='Follow.followee_id',
+                                backref='followee',
+                                lazy='dynamic',
+                                cascade='all, delete-orphan')
+    
+    followees = db.relationship('Follow',
+                                foreign_keys='Follow.follower_id',
+                                backref='follower',
+                                lazy='dynamic',
+                                cascade='all, delete-orphan')
 
     @validates("email")
     def validate_email(self, key, email) -> str:
