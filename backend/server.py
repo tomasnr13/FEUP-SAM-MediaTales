@@ -1,23 +1,38 @@
-from flask import Flask, request
+from flask import Flask, send_file
 from flask_cors import CORS
 from flask_restx import Api, Resource, fields
+from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
+from models.follow import Follow
 from models.user import User
 from models.tale import Tale
 from models.tale_component import TaleComponent
 from models.database import db
 import os
+import shutil
 
 basedir = os.path.abspath(os.path.dirname(__file__))
+current_dir = os.path.dirname(os.path.abspath(__file__))
+
+
 database_path = os.path.join(basedir, '..', 'data', 'database.db')
+
+
+UPLOAD_FOLDER = os.path.join(basedir, 'profile_pics')
+TALE_FOLDER = os.path.join(basedir, 'tale_files')
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}  
+
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{database_path}'
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.config['TALE_FOLDER'] = TALE_FOLDER
 db.init_app(app)
 cors = CORS(app, resources={r"/*": {"origins": "*"}})
 api = Api(app)
+
 
 # Enable foreign key constraints for SQLite
 @event.listens_for(Engine, "connect")
@@ -54,7 +69,7 @@ tale_component_model = api.model('TaleComponent', {
 # USER CRUD
 
 @api.route('/create-user')
-class UserResource(Resource):
+class CreateUserResource(Resource):
    @api.expect(user_model, validate=True)
    def post(self):
       # Parse the request data
@@ -65,9 +80,25 @@ class UserResource(Resource):
          username=data['username'],
          email=data['email'],
          password=generate_password_hash(data['password']),
-         picture=data.get('picture'),
          bio=data.get('bio')
       )
+
+      # Save the profile picture if provided
+      if 'picture' in data:
+         picture_path = data['picture']
+         if self.allowed_file(picture_path):
+            # Get the original file name and extension
+            filename = secure_filename(data['username'] + 'profile_picture')  # Or use any desired filename
+            _, file_extension = os.path.splitext(picture_path)
+
+            # Generate the destination file path with the correct extension
+            destination_path = os.path.join(UPLOAD_FOLDER, filename + file_extension)
+
+            # Copy the image file from the source path to the destination path
+            shutil.copyfile(picture_path, destination_path)
+
+            new_user.picture = destination_path
+
 
       try:
          # Add the user to the database
@@ -80,19 +111,27 @@ class UserResource(Resource):
       # Return the created user in the response
       return {'message': 'User created successfully', 'user': new_user.to_dict()}, 201
 
+   def allowed_file(self, filename):
+      return '.' in filename and \
+            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+   
 
-@api.route('/users/<int:user_id>')
-class UserResource(Resource):
+@api.route('/users/<string:username>')
+class UserUsernameResource(Resource):
    @api.marshal_with(user_model)
-   def get(self, user_id):
-      # Retrieve the user from the database by ID
-      user = User.query.get(user_id)
+   def get(self, username):
+      # Retrieve the user from the database by username
+      user = User.query.filter_by(username=username).first()
 
       if not user:
          return {'message': 'User not found'}, 404
 
       return user
-   
+
+
+
+@api.route('/users/<int:user_id>')
+class UserResource(Resource):
    @api.expect(user_model, validate=True)
    @api.marshal_with(user_model)
    def put(self, user_id):
@@ -132,6 +171,87 @@ class UserResource(Resource):
          return {'message': 'Failed to delete user', 'error': str(e)}, 500
 
       return {'message': 'User deleted'}
+   
+@app.route('/profile_pics/<path:filename>')
+def serve_profile_picture(filename):
+   return send_file(filename)
+
+@api.route('/user-id/<string:username>')
+class UserIdResource(Resource):
+   def get(self, username):
+      # Retrieve the user from the database by username
+      user = User.query.filter_by(username=username).first()
+
+      if not user:
+         return {'message': 'User not found'}, 404
+
+      return {'user_id': user.id}
+   
+@api.route('/users/<int:follower_id>/follow/<int:followed_id>')
+class UserFollowResource(Resource):
+    def post(self, follower_id, followed_id):
+      # Retrieve the follower and followed users from the database
+      follower = User.query.get(follower_id)
+      followed = User.query.get(followed_id)
+
+      if not follower or not followed:
+         return {'message': 'User not found'}, 404
+
+      if follower == followed:
+         return {'message': 'Cannot follow yourself'}, 400
+
+      if followed in follower.followers:
+         return {'message': 'Already following this user'}, 400
+      
+      new_follow = Follow(follower_id=follower_id, followee_id=followed_id)
+
+      try:
+         # Add the relationship to the database
+         db.session.add(new_follow)
+         db.session.commit()
+      except Exception as e:
+         return {'message': 'Failed to follow user', 'error': str(e)}, 500
+
+      return {'message': 'User followed successfully'}
+
+    def delete(self, follower_id, followed_id):
+      # Retrieve the follower and followed users from the database
+      follower = User.query.get(follower_id)
+      followed = User.query.get(followed_id)
+      follow = Follow.query.filter_by(follower_id=follower_id, followee_id=followed_id).first()
+
+      if not follower or not followed:
+         return {'message': 'User not found'}, 404
+
+      try:
+         # Remove the relationship from the database
+         db.session.delete(follow)
+         db.session.commit()
+      except Exception as e:
+         return {'message': 'Failed to unfollow user', 'error': str(e)}, 500
+
+      return {'message': 'User unfollowed successfully'}
+    
+@api.route('/users/<int:user_id>/followees')
+class UserFolloweesResource(Resource):
+   def get(self, user_id):
+      # Retrieve the user from the database
+      user = User.query.get(user_id)
+      if not user:
+         return {'message': 'User not found'}, 404
+
+      # Retrieve the followees of the user
+      followees = user.followees
+
+      # Prepare the response data
+      followees_data = []
+      for followee in followees:
+         followees_data.append({
+               'id': followee.followee_id,
+         })
+
+      return {'followees': followees_data}
+
    
 # TALE CRUD
 
@@ -238,9 +358,23 @@ class TaleComponentResource(Resource):
       new_tale_component = TaleComponent(
          title=data['title'],
          description=data['description'],
-         file=data['file'],
          tale_id=data.get('tale_id')
       )
+
+      if 'file' in data:
+         file_path = data['file']
+         if self.allowed_file(file_path):
+            # Get the original file name and extension
+            filename = secure_filename(str(data['tale_id']) + 'tale_component')  # Or use any desired filename
+            _, file_extension = os.path.splitext(file_path)
+
+            # Generate the destination file path with the correct extension
+            destination_path = os.path.join(TALE_FOLDER, filename + file_extension)
+
+            # Copy the image file from the source path to the destination path
+            shutil.copyfile(file_path, destination_path)
+
+            new_tale_component.file = destination_path
 
       try:
          # Add the tale component to the database
@@ -252,6 +386,14 @@ class TaleComponentResource(Resource):
 
       # Return the created tale component in the response
       return {'message': 'Tale component created successfully', 'tale': new_tale_component.to_dict()}, 201
+   
+   def allowed_file(self, filename):
+      return '.' in filename and \
+            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+   
+@app.route('/tale_files/<path:filename>')
+def serve_tale_file(filename):
+   return send_file(filename)
    
 @api.route('/tale-components/<int:tale_component_id>')
 class TaleComponentResource(Resource):
@@ -320,5 +462,6 @@ class TaleTaleComponentsResource(Resource):
 
 if __name__ == '__main__':
    with app.app_context():
+      #db.drop_all()
       db.create_all()
    app.run(debug=True)

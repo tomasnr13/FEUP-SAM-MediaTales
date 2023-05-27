@@ -1,0 +1,56 @@
+.card {
+  border: none;
+}
+
+.username {
+    background-color: #64C29B;
+    padding: 10px;
+    color: black;
+    text-align: center;
+    border-radius: 20%;
+    margin-bottom: 5px;
+  }
+  
+  .card-body {
+    background-color: #D9D9D9;
+    text-align: center;
+    border-radius: 5%;
+    border: 2px solid #64C29B;
+    height: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  
+  .card-title {
+    text-align: center;
+    font-size: 22px;
+  }
+  
+  .card-text {
+    font-size: 14px;
+    margin-bottom: 0;
+  }
+  
+  .card-description {
+    margin-top: auto;
+  }
+
+  
+  .play-icon-wrapper {
+    height: 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .play-icon-wrapper button {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+  }
+  
+  .play-icon {
+    color: black;
+    font-size: 40px;
+  }
