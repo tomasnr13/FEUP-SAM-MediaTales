@@ -13,6 +13,7 @@ function App() {
         <Route exact path="/" element={<UserPage/>} />
         <Route path="/register" element={<RegisterPage/>} />
         <Route path="/login" element={<LoginPage/>} />
+        <Route path="/users/:username" element={<ProfilePage />} />
       </Routes>
     </Router>
   );

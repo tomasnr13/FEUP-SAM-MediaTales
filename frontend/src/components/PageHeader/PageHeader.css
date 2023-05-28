@@ -1,0 +1,33 @@
+body {
+    margin: 0;
+    padding: 0;
+  }
+
+.page-header {
+    background-color: #64C29B;
+    padding: 10px;
+    display: flex;
+    align-items: center; 
+    justify-content: space-between;
+}
+
+.header-text {
+    font-size: 75px;
+    text-align: center;
+    color: white;
+    margin: 0;
+    margin-right: 0;
+}
+
+.pic {
+    border-radius: 50%; 
+    width: 100px; 
+    height: 100px; 
+    margin-right: 10px;
+}
+
+.pic-div {
+    border: none; 
+    padding: 0; 
+    background: transparent; 
+}
