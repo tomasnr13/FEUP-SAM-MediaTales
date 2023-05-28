@@ -1,12 +1,14 @@
 import React from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import ProfilePage from './pages/ProfilePage/ProfilePage';
+import HomePage from './pages/HomePage/HomePage';
 
 const App = () => {
   return (
     <Router>
       <Routes>
         <Route path="/users/:username" element={<ProfilePage />} />
+        <Route path="/" element={<HomePage />} />
       </Routes>
     </Router>
   );
