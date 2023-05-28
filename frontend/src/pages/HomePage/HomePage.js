@@ -39,7 +39,7 @@ const HomePage = () => {
         });
         const taleResponses = await Promise.all(talePromises);
         const taleData = taleResponses.flat();
-        setTales(taleData);
+        setTales(taleData.reverse());
       } catch (error) {
         console.error(error);
       }
