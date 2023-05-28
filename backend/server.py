@@ -54,7 +54,7 @@ tale_component_model = api.model('TaleComponent', {
 
 # USER CRUD
 
-@api.route('/create-user')
+@api.route('/register')
 class UserResource(Resource):
    @api.expect(user_model, validate=True)
    def post(self):
@@ -81,24 +81,25 @@ class UserResource(Resource):
       # Return the created user in the response
       return {'message': 'User created successfully', 'user': new_user.to_dict()}, 201
 
-# @api.route('/login', methods=['POST'])
-# def login():
-#     data = request.get_json()
-#     username = data['username']
-#     password = data['password']
-    
-#     # Find the user based on the username
-#     user = User.query.filter_by(username=username).first()
-    
-#     # Check if the user exists and the password is correct
-#     if not user or not check_password_hash(user.password, password):
-#         return jsonify({'message': 'Invalid username or password'}), 401
-    
-#     # TODO: Generate and return a JWT token for authentication
-#     # You can use a library like Flask-JWT or Flask-User for this step
-    
-#     return jsonify({'message': 'Login successful'})
+@api.route('/login')
+class LoginResource(Resource):
+   @api.expect(user_model, validate=True)
+   def post(self):
+      # Parse the request data
+      data = api.payload
 
+      try:
+         # Retrieve the user from the database by email
+         user = User.query.filter_by(username=data['username']).first()
+
+         if not user or not check_password_hash(user.password, data['password']):
+            return {'message': 'Invalid credentials'}, 401
+      except Exception as e:
+         # Handle any errors that occurred during user creation
+         return {'message': 'Login failed', 'error': str(e)}, 500
+
+
+      return {'message': 'Login successful', 'userID': user.id}, 200
 
 @api.route('/users/<int:user_id>')
 class UserResource(Resource):
@@ -336,7 +337,7 @@ class TaleTaleComponentsResource(Resource):
       tale_components = TaleComponent.query.filter_by(tale_id=tale_id).all()
 
       return tale_components
-
+   
 if __name__ == '__main__':
    with app.app_context():
       db.create_all()

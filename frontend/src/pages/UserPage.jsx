@@ -1,10 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
+import AuthContext from "../context/AuthProvider";
 
 function UserPage() {
   const [data, setData] = useState(null);
+  const auth = useContext(AuthContext);
 
   useEffect(() => {
-    fetch("http://localhost:5000/users/1")
+    console.log(auth)
+    fetch("http://localhost:5000/users/"+auth.auth)
       .then(res => {
         if (res.status === 404) {
           throw new Error('User not found');

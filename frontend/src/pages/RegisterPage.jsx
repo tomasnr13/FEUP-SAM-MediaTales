@@ -1,11 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import AuthContext from "../context/AuthProvider";
+
 
 function RegisterPage() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [success, setSuccess] = useState(false);
+  const { auth, setAuth } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -18,18 +22,31 @@ function RegisterPage() {
     };
 
     try {
-      const response = await axios.post('/create-user', userData);
+      const response = await axios.post('/register', userData);
       console.log(response.data); // Handle the response from the server
-    //   navigate('/');
+      const userID = response.data.user.id;
+      console.log(userID)
+      setAuth(userID);
+      console.log(auth);
+      setSuccess(true);
+      navigate('/');
     } catch (error) {
       console.error(error); // Handle any errors
     }
-
-    navigate('/home');
   };
 
   return (
-    <div>
+    <>
+    {success ? (
+      <section>
+        <h1>You are logged in!</h1>
+        <br />
+        <p>
+            <a>Go to Home</a>
+        </p>
+    </section>
+    ) : (
+      <section>
       <h2>Register</h2>
       <form onSubmit={handleSubmit}>
         <label>
@@ -61,7 +78,9 @@ function RegisterPage() {
         <br />
         <button type="submit">Register</button>
       </form>
-    </div>
+      </section>
+      )}
+    </>
   );
 };
 
