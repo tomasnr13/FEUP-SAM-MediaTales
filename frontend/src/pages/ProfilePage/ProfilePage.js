@@ -1,23 +1,30 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import axios from 'axios';
 import { useLocation } from 'react-router-dom';
+import AuthContext from "../../context/AuthProvider";
 import PageHeader from '../../components/PageHeader/PageHeader';
-import TaleCard from '../../components/TaleCard/TaleCard'; // Import the TaleCard component
+import TaleCard from '../../components/TaleCard/TaleCard';
 import './ProfilePage.css';
 
 const ProfilePage = () => {
   const [user, setUser] = useState(null);
+  const [authUser, setAuthUser] = useState(null);
   const [tales, setTales] = useState([]);
   const location = useLocation();
   const username = location.pathname.split('/users/')[1];
   const [isFollowed, setIsFollowed] = useState(false);
+  const { auth } = useContext(AuthContext);
 
   useEffect(() => {
-    const fetchUser = async () => {
+    const fetchData = async () => {
       try {
-        const response = await axios.get(`http://localhost:5000/users/${username}`);
-        setUser(response.data);
-        const userId = response.data.id;
+        const [authResponse, userResponse] = await Promise.all([
+          axios.get(`http://localhost:5000/users/${auth}`),
+          axios.get(`http://localhost:5000/users/${username}`)
+        ]);
+        setAuthUser(authResponse.data);
+        setUser(userResponse.data);
+        const userId = userResponse.data.id;
         const talesResponse = await axios.get(`http://localhost:5000/users/${userId}/tales`);
         setTales(talesResponse.data);
       } catch (error) {
@@ -25,24 +32,48 @@ const ProfilePage = () => {
       }
     };
 
-    fetchUser();
-  }, [username]);
+    fetchData();
+  }, [auth, username]);
+
+  if (auth === '') {
+    return <div>You need to login to view this page!</div>;  
+  }
 
   if (!user) {
     return <div>This user does not exist!</div>;
   }
 
-  const handleFollow = () => {
-    setIsFollowed(!isFollowed);
+  const handleFollow = async () => {
+    try {
+      const [authUserResponse, userProfileResponse] = await Promise.all([
+        axios.get(`http://localhost:5000/user-id/${auth}`),
+        axios.get(`http://localhost:5000/user-id/${username}`)
+      ]);
+      const authUserId = authUserResponse.data.user_id;
+      const userProfileId = userProfileResponse.data.user_id;
+  
+      if (isFollowed) {
+        // Unfollow the user
+        await axios.delete(`http://localhost:5000/users/${authUserId}/follow/${userProfileId}`);
+        setIsFollowed(false);
+        console.log('User unfollowed successfully');
+      } else {
+        // Follow the user
+        await axios.post(`http://localhost:5000/users/${authUserId}/follow/${userProfileId}`);
+        setIsFollowed(true);
+        console.log('User followed successfully');
+      }
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
     <div>
       <div className='header'>
-        <PageHeader user={user} />
+        <PageHeader user={authUser} />
       </div>
       <div className='profile-page'>
-        
         <div className="profile-info">
           <div>
             <img className="profile-pic" src={`http://localhost:5000/profile_pics/${user.picture}`} alt="Profile" />
@@ -53,13 +84,12 @@ const ProfilePage = () => {
           <div className="attribute" id="bio">
             <p>{user.bio}</p>
           </div>
-          <button className='attribute' id="follow" onClick={handleFollow}>
-            {isFollowed ? 'Unfollow' : 'Follow'}
-          </button>
+          {username !== auth && (
+            <button className='attribute' id='follow' onClick={handleFollow}>
+              {isFollowed ? 'Unfollow' : 'Follow'}
+            </button>
+          )}
         </div>
-        
-
-    
         <div className="tales-container">
           {tales.map((tale) => (
             <TaleCard key={tale.id} tale={tale} username={user.username} />

@@ -1,9 +1,8 @@
 from flask import Flask, request, jsonify, send_file
-from flask_bcrypt import generate_password_hash, check_password_hash
 from flask_cors import CORS
 from flask_restx import Api, Resource, fields
 from werkzeug.utils import secure_filename
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from models.follow import Follow
@@ -50,6 +49,11 @@ user_model = api.model('User', {
    'password': fields.String(required=True),
    'picture': fields.String(),
    'bio': fields.String()
+})
+
+user_login_model = api.model('UserLogin', {
+   'username': fields.String(required=True),
+   'password': fields.String(required=True)
 })
 
 tale_model = api.model('Tale', {
@@ -118,7 +122,7 @@ class CreateUserResource(Resource):
    
 @api.route('/login')
 class LoginResource(Resource):
-   @api.expect(user_model, validate=True)
+   @api.expect(user_login_model, validate=True)
    def post(self):
       # Parse the request data
       data = api.payload
@@ -134,7 +138,7 @@ class LoginResource(Resource):
          return {'message': 'Login failed', 'error': str(e)}, 500
 
 
-      return {'message': 'Login successful', 'userID': user.id}, 200
+      return {'message': 'Login successful', 'username': user.username}, 200
    
 
 
@@ -486,6 +490,6 @@ class TaleTaleComponentsResource(Resource):
    
 if __name__ == '__main__':
    with app.app_context():
-      #db.drop_all()
+      db.drop_all()
       db.create_all()
    app.run(debug=True)
