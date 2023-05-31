@@ -160,6 +160,14 @@ class UserUsernameResource(Resource):
 
 @api.route('/users/<int:user_id>')
 class UserResource(Resource):
+   @api.marshal_with(user_model)
+   def get(self, user_id):
+      user = User.query.get(user_id)
+      if not user:
+         return {'message': 'User not found'}, 404
+      
+      return user
+
    @api.expect(user_model, validate=True)
    @api.marshal_with(user_model)
    def put(self, user_id):
