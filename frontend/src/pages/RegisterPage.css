@@ -1,0 +1,46 @@
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  
+  .header-text {
+    padding-left: 20px;
+    padding-right: 20px;
+    margin-bottom: 20px !important;
+  }
+  
+  .form {
+    text-align: center;
+  }
+  
+  .register {
+    background-color: #64C29B;
+    color: white;
+    border: none;
+  }
+  
+  .register:hover {
+    background-color: #458973; 
+  }
+    
+  .register:active {
+    background-color: #9adcbf; 
+  }
+  
+  label {
+    margin-bottom: 20px;
+    width: 100px;
+  }
+  
+  input {
+    width: 510px; 
+    padding: 5px; 
+  }
+  
+  .error {
+    color: red;
+    margin-top: 5px;
+  }
+  

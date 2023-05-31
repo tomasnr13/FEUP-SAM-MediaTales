@@ -2,3 +2,4 @@ Flask
 Flask-SQLAlchemy
 flask-bootstrap
 flask_restx
+flask_cors

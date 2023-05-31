@@ -1,8 +1,8 @@
-from flask import Flask, send_file
+from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
 from flask_restx import Api, Resource, fields
 from werkzeug.utils import secure_filename
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from models.follow import Follow
@@ -51,6 +51,11 @@ user_model = api.model('User', {
    'bio': fields.String()
 })
 
+user_login_model = api.model('UserLogin', {
+   'username': fields.String(required=True),
+   'password': fields.String(required=True)
+})
+
 tale_model = api.model('Tale', {
    'id': fields.Integer(readonly=True),
    'title': fields.String(required=True),
@@ -68,7 +73,7 @@ tale_component_model = api.model('TaleComponent', {
 
 # USER CRUD
 
-@api.route('/create-user')
+@api.route('/register')
 class CreateUserResource(Resource):
    @api.expect(user_model, validate=True)
    def post(self):
@@ -114,6 +119,29 @@ class CreateUserResource(Resource):
    def allowed_file(self, filename):
       return '.' in filename and \
             filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+   
+@api.route('/login')
+class LoginResource(Resource):
+   @api.expect(user_login_model, validate=True)
+   def post(self):
+      # Parse the request data
+      data = api.payload
+
+      try:
+         # Retrieve the user from the database by email
+         user = User.query.filter_by(username=data['username']).first()
+
+         if not user or not check_password_hash(user.password, data['password']):
+            return {'message': 'Invalid credentials'}, 401
+      except Exception as e:
+         # Handle any errors that occurred during user creation
+         return {'message': 'Login failed', 'error': str(e)}, 500
+
+
+      return {'message': 'Login successful', 'username': user.username}, 200
+   
+
+
    
 
 @api.route('/users/<string:username>')
@@ -467,9 +495,9 @@ class TaleTaleComponentsResource(Resource):
       tale_components = TaleComponent.query.filter_by(tale_id=tale_id).all()
 
       return tale_components
-
+   
 if __name__ == '__main__':
    with app.app_context():
-      #db.drop_all()
+      db.drop_all()
       db.create_all()
    app.run(debug=True)
