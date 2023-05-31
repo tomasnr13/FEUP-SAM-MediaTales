@@ -1,20 +1,30 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import axios from 'axios';
+import AuthContext from "../../context/AuthProvider";
 import PageHeader from '../../components/PageHeader/PageHeader';
 import TaleCard from '../../components/TaleCard/TaleCard';
 import './HomePage.css';
 
 const HomePage = () => {
-  const [user, setUser] = useState(null);
+  const [authUser, setAuthUser] = useState(null);
   const [followees, setFollowees] = useState([]);
   const [tales, setTales] = useState([]);
+  const { auth, setAuth } = useContext(AuthContext);
+
+  useEffect(() => {
+    const storedAuth = localStorage.getItem('auth');
+    if (storedAuth) {
+      setAuth(storedAuth);
+    }
+  }, [setAuth]);
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const response = await axios.get(`http://localhost:5000/users/1`);
-        setUser(response.data);
-        const followeesResponse = await axios.get(`http://localhost:5000/users/1/followees`);
+        const response = await axios.get(`http://localhost:5000/users/${auth}`);
+        setAuthUser(response.data);
+        const userId = response.data.id;
+        const followeesResponse = await axios.get(`http://localhost:5000/users/${userId}/followees`);
         setFollowees(followeesResponse.data.followees.map(followee => followee.id));
       } catch (error) {
         console.error(error);
@@ -22,7 +32,7 @@ const HomePage = () => {
     };
 
     fetchUser();
-  }, []);
+  }, [auth]);
 
   useEffect(() => {
     const fetchTales = async () => {
@@ -50,12 +60,14 @@ const HomePage = () => {
     }
   }, [followees]);
 
-  console.log(tales);
+  if (auth === '') {
+    return <div>You need to login to view this page!</div>;  
+  }
 
   return (
     <>
       <div className='header'>
-        {user && <PageHeader user={user} />}
+        {authUser && <PageHeader user={authUser} />}
       </div>
       <div className='create'>
         <button className='btn '>

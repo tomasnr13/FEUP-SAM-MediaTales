@@ -25,8 +25,13 @@ const ProfilePage = () => {
         setAuthUser(authResponse.data);
         setUser(userResponse.data);
         const userId = userResponse.data.id;
+        const authUserId = authResponse.data.id;
+        const followeesResponse = await axios.get(`http://localhost:5000/users/${authUserId}/followees`);
         const talesResponse = await axios.get(`http://localhost:5000/users/${userId}/tales`);
         setTales(talesResponse.data);
+        
+        const followees = followeesResponse.data.followees;
+        setIsFollowed(followees.some((followee) => followee.id === userId));
       } catch (error) {
         console.error(error);
       }
@@ -52,7 +57,10 @@ const ProfilePage = () => {
       const authUserId = authUserResponse.data.user_id;
       const userProfileId = userProfileResponse.data.user_id;
   
-      if (isFollowed) {
+      const followeesResponse = await axios.get(`http://localhost:5000/users/${authUserId}/followees`);
+      const followees = followeesResponse.data.followees;
+  
+      if (followees.some((followee) => followee.id === userProfileId)) {
         // Unfollow the user
         await axios.delete(`http://localhost:5000/users/${authUserId}/follow/${userProfileId}`);
         setIsFollowed(false);

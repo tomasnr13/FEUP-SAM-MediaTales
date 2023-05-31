@@ -47,12 +47,7 @@ function LoginPage() {
     <div className="container">
          {success ? (
             <section>
-                    <h1>You are logged in!</h1>
-                    <br />
-                    <p>
-                        <a>Go to Home</a>
-                    </p>
-                </section>
+            </section>
          ) : (
             <section>
               <p className='header-text' style={{ fontFamily: 'CustomFont', backgroundColor: '#64C29B' }}>
