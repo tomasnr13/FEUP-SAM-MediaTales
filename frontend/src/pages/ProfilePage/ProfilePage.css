@@ -1,7 +1,3 @@
-.profile-page {
-  display: flex;
-}
-
 .header {
   position: sticky;
   top: 0;
@@ -9,12 +5,16 @@
   z-index: 1;
 }
 
+.profile-page {
+  display: flex;
+}
+
 .profile-info {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   width: 300px;
-  margin-left: auto;
+  margin-left: 0px;
   height: 100%;
   position: sticky;
   top: 145px;

@@ -15,8 +15,10 @@ body {
     font-size: 75px;
     text-align: center;
     color: white;
+    background-color: #64C29B;
     margin: 0;
     margin-right: 0;
+    border: none;
 }
 
 .pic {

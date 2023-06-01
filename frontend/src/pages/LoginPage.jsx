@@ -1,7 +1,9 @@
-import React, { useState, useContext } from 'react';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useContext, useEffect } from 'react';
+import axios, { formToJSON } from 'axios';
+import { useNavigate, Link } from 'react-router-dom';
+import '../fonts/fonts.css';
 import AuthContext from "../context/AuthProvider";
+import './LoginPage.css';
 
 function LoginPage() {
   const [username, setUsername] = useState('');
@@ -10,66 +12,64 @@ function LoginPage() {
   const { auth, setAuth } = useContext(AuthContext);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    console.log(auth);
+  }, [auth]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const userData = {
-      username,
-      password
-    };
+    const userData = new FormData();
+    userData.append('username', username);
+    userData.append('password', password);
+    console.log(formToJSON(userData));
 
     try {
-      const response = await axios.post('/login', userData);
+      const response = await axios.post(`http://localhost:5000/login`, formToJSON(userData), {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
       console.log(response.data); // Handle the response from the server
-      const userID = response.data.user.id;
-      console.log(userID)
-      setAuth(userID);
+      const userName = response.data.username;
+      console.log(userName);
+      setAuth(userName);
       console.log(auth);
       setSuccess(true);
-      navigate('/');
+      navigate(`/users/${userName}`);
     } catch (error) {
       console.error(error); // Handle any errors
     }
   };
 
   return (
-    <>
-         {success ? (
-            <section>
-                    <h1>You are logged in!</h1>
-                    <br />
-                    <p>
-                        <a>Go to Home</a>
-                    </p>
-                </section>
-         ) : (
-            <section>
-                <h2>Register</h2>
-                <form onSubmit={handleSubmit}>
-                    <label>
-                    Username:
-                    <input
-                        type="text"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                    />
-                    </label>
-                    <br />
-                    <label>
-                    Password:
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
-                    </label>
-                    <br />
-                    <button type="submit">Login</button>
-                </form>
-            </section>
-        )}
-    </>
+    <div className="container">
+      {success ? (
+        <section></section>
+      ) : (
+        <section>
+          <p className="header-text" style={{ fontFamily: 'CustomFont', backgroundColor: '#64C29B' }}>
+            MediaTales
+          </p>
+          <form onSubmit={handleSubmit}>
+            <label>
+              Username:
+              <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} />
+            </label>
+            <br />
+            <label>
+              Password:
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </label>
+            <br />
+            <button className="login" type="submit">Login</button>
+          </form>
+          <br />
+          <Link to="/register">Don't have an account?</Link>
+        </section>
+      )}
+    </div>
   );
-};
+}
 
 export default LoginPage;
