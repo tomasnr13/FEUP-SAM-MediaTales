@@ -75,50 +75,40 @@ tale_component_model = api.model('TaleComponent', {
 
 @api.route('/register')
 class CreateUserResource(Resource):
-   @api.expect(user_model, validate=True)
-   def post(self):
-      # Parse the request data
-      data = api.payload
+    def post(self):
+        # Parse the request data
+        data = request.form
+        file = request.files.get('picture')
 
-      # Create a new user object
-      new_user = User(
-         username=data['username'],
-         email=data['email'],
-         password=generate_password_hash(data['password']),
-         bio=data.get('bio')
-      )
+        # Create a new user object
+        new_user = User(
+            username=data['username'],
+            email=data['email'],
+            password=generate_password_hash(data['password']),
+            bio=data.get('bio')
+        )
 
-      # Save the profile picture if provided
-      if 'picture' in data:
-         picture_path = data['picture']
-         if self.allowed_file(picture_path):
-            # Get the original file name and extension
-            filename = secure_filename(data['username'] + 'profile_picture')  # Or use any desired filename
-            _, file_extension = os.path.splitext(picture_path)
+        # Save the profile picture if provided
+        if file and self.allowed_file(file.filename):
+            filename = secure_filename(data['username'] + 'profile_picture')
+            _, file_extension = os.path.splitext(file.filename)
+            file.save(os.path.join(UPLOAD_FOLDER, filename + file_extension))
+            new_user.picture = filename + file_extension
 
-            # Generate the destination file path with the correct extension
-            destination_path = os.path.join(UPLOAD_FOLDER, filename + file_extension)
+        try:
+            # Add the user to the database
+            db.session.add(new_user)
+            db.session.commit()
+        except Exception as e:
+            # Handle any errors that occurred during user creation
+            return {'message': 'Failed to create user', 'error': str(e)}, 500
 
-            # Copy the image file from the source path to the destination path
-            shutil.copyfile(picture_path, destination_path)
+        # Return the created user in the response
+        return {'message': 'User created successfully', 'user': new_user.to_dict()}, 201
 
-            new_user.picture = destination_path
-
-
-      try:
-         # Add the user to the database
-         db.session.add(new_user)
-         db.session.commit()
-      except Exception as e:
-         # Handle any errors that occurred during user creation
-         return {'message': 'Failed to create user', 'error': str(e)}, 500
-
-      # Return the created user in the response
-      return {'message': 'User created successfully', 'user': new_user.to_dict()}, 201
-
-   def allowed_file(self, filename):
-      return '.' in filename and \
-            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+    def allowed_file(self, filename):
+        return '.' in filename and \
+               filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
    
 @api.route('/login')
 class LoginResource(Resource):
@@ -210,7 +200,9 @@ class UserResource(Resource):
    
 @app.route('/profile_pics/<path:filename>')
 def serve_profile_picture(filename):
-   return send_file(filename)
+    folder = 'profile_pics'
+    path = os.path.join(folder, filename)
+    return send_file(path)
 
 @api.route('/user-id/<string:username>')
 class UserIdResource(Resource):
