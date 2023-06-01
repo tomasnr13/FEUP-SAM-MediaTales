@@ -8,8 +8,13 @@ const TaleCard = ({ tale, username }) => {
 
   const handleUsernameClick = () => {
     const path = `/users/${username}`;
-    navigate(path); // 
+    navigate(path); 
   };
+
+  const handlePlayClick = () => {
+    const path = `/tales/${tale.id}`;
+    navigate(path); 
+  }
 
   return (
     <div className="card">
@@ -20,7 +25,7 @@ const TaleCard = ({ tale, username }) => {
         <h3 className="card-title">{tale.title}</h3>
         <div className="play-icon-wrapper">
           <button>
-            <AiFillPlayCircle className="play-icon" />
+            <AiFillPlayCircle className="play-icon" onClick={handlePlayClick} />
           </button>
         </div>
         <p className="card-text">{tale.description}</p>

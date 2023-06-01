@@ -1,0 +1,25 @@
+.back {
+    margin-left: 20px;
+    color: black;
+}
+
+.btn {
+    background-color: #64C29B;
+}
+
+.btn:hover {
+    background-color: #458973; 
+}
+  
+.btn:active {
+    background-color: #9adcbf; 
+}
+
+.component-container {
+    margin-top: 0px;
+}
+
+.component-container,
+.navigation  {
+    text-align: center;
+}

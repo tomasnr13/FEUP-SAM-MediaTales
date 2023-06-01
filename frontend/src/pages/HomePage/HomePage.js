@@ -74,7 +74,7 @@ const HomePage = () => {
         {authUser && <PageHeader user={authUser} />}
       </div>
       <div className='create'>
-        <button className='btn '>
+        <button className='btn ' onClick={() => navigate('/create')}>
           <span className='me-2'>+</span> Create Story
         </button>
       </div>
