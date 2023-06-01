@@ -33,7 +33,7 @@ const ViewTalePage = () => {
         console.log(taleComponentsResponse.data);
         setAuthUser(authResponse.data);
         setTale(taleResponse.data);
-        setComponents(taleComponentsResponse.data.reverse());
+        setComponents(taleComponentsResponse.data);
       } catch (error) {
         console.error(error);
       }
@@ -62,6 +62,7 @@ const ViewTalePage = () => {
 
   // Get the current tale component
   const currentComponent = components[currentComponentIndex];
+  console.log(currentComponent)
 
   return (
     <>

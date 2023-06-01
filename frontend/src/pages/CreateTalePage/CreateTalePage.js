@@ -106,8 +106,8 @@ const CreateTalePage = () => {
       // Create the tale components
       const createComponentPromises = taleComponents.map((component) => {
         const formData = new FormData();
-        formData.append('title', title);
-        formData.append('description', description);
+        formData.append('title', component.title);
+        formData.append('description', component.description);
         formData.append('tale_id', parseInt(taleId));
         formData.append('file', component.file);
 
