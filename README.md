@@ -18,6 +18,9 @@ Finally, using a terminal and going inside the 'backend' folder, run:
 
 ``` python server.py ```
 
+
+### Frontend
+
 Using a terminal, inside the 'frontend' folder, run:
 
 ``` npm install ```
