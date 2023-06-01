@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import axios from 'axios';
+import axios, { formToJSON } from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
 import AuthContext from "../../context/AuthProvider";
 import PageHeader from '../../components/PageHeader/PageHeader';
@@ -38,6 +38,27 @@ const CreateTalePage = () => {
       navigate('/login');
     }
   }, [auth, navigate]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+  
+    const requestData = {
+      title: title,
+      description: description,
+      user_id: parseInt(authUser.id),
+    };
+  
+    axios
+      .post('http://localhost:5000/create-tale', requestData)
+      .then((response) => {
+        const taleId = response.data.tale.id;
+        console.log(taleId);
+        navigate(`/tales/${taleId}`);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  };
 
   const handleTitleChange = (e) => {
     setTitle(e.target.value);
@@ -80,7 +101,7 @@ const CreateTalePage = () => {
 
         <div className="button-container">
             <button className="btn">Add Component</button>
-            <button className="btn">Post</button>
+            <button className="btn" onClick={handleSubmit}>Post</button>
         </div>
     </>
   );

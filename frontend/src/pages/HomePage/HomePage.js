@@ -29,6 +29,7 @@ const HomePage = () => {
         const followeesResponse = await axios.get(`http://localhost:5000/users/${userId}/followees`);
         setFollowees(followeesResponse.data.followees.map(followee => followee.id));
       } catch (error) {
+        setAuth('');
         console.error(error);
       }
     };

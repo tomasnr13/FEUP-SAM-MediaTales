@@ -45,7 +45,7 @@ function RegisterPage() {
       .catch(error => {
         console.error(error);
       });
-  };;
+  };
 
   const handlePictureChange = (e) => {
     const file = e.target.files[0];
