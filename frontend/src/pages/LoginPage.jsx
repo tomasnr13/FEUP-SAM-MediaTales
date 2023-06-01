@@ -1,6 +1,6 @@
 import React, { useState, useContext, useEffect } from 'react';
 import axios, { formToJSON } from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import '../fonts/fonts.css';
 import AuthContext from "../context/AuthProvider";
 import './LoginPage.css';
@@ -22,8 +22,7 @@ function LoginPage() {
     const userData = new FormData();
     userData.append('username', username);
     userData.append('password', password);
-    console.log(formToJSON(userData))
-
+    console.log(formToJSON(userData));
 
     try {
       const response = await axios.post(`http://localhost:5000/login`, formToJSON(userData), {
@@ -33,7 +32,7 @@ function LoginPage() {
       });
       console.log(response.data); // Handle the response from the server
       const userName = response.data.username;
-      console.log(userName)
+      console.log(userName);
       setAuth(userName);
       console.log(auth);
       setSuccess(true);
@@ -45,39 +44,32 @@ function LoginPage() {
 
   return (
     <div className="container">
-         {success ? (
-            <section>
-            </section>
-         ) : (
-            <section>
-              <p className='header-text' style={{ fontFamily: 'CustomFont', backgroundColor: '#64C29B' }}>
-                MediaTales
-              </p>
-                <form onSubmit={handleSubmit}>
-                    <label>
-                    Username:
-                    <input
-                        type="text"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                    />
-                    </label>
-                    <br />
-                    <label>
-                    Password:
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
-                    </label>
-                    <br />
-                    <button className='login' type="submit">Login</button>
-                </form>
-            </section>
-        )}
+      {success ? (
+        <section></section>
+      ) : (
+        <section>
+          <p className="header-text" style={{ fontFamily: 'CustomFont', backgroundColor: '#64C29B' }}>
+            MediaTales
+          </p>
+          <form onSubmit={handleSubmit}>
+            <label>
+              Username:
+              <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} />
+            </label>
+            <br />
+            <label>
+              Password:
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </label>
+            <br />
+            <button className="login" type="submit">Login</button>
+          </form>
+          <br />
+          <Link to="/register">Don't have an account?</Link>
+        </section>
+      )}
     </div>
   );
-};
+}
 
 export default LoginPage;

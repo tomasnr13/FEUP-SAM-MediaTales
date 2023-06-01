@@ -1,6 +1,6 @@
 import React, { useState, useContext, useEffect } from 'react';
 import axios, { formToJSON } from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import '../fonts/fonts.css';
 import './RegisterPage.css';
 import AuthContext from "../context/AuthProvider";
@@ -126,6 +126,8 @@ function RegisterPage() {
             <br />
             <button className='register' type="submit">Register</button>
           </form>
+          <br />
+          <Link to="/login">Already have an account?</Link>
         </section>
       )}
     </div>

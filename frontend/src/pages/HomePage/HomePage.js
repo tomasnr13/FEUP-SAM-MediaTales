@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 import AuthContext from "../../context/AuthProvider";
 import PageHeader from '../../components/PageHeader/PageHeader';
 import TaleCard from '../../components/TaleCard/TaleCard';
@@ -10,13 +11,14 @@ const HomePage = () => {
   const [followees, setFollowees] = useState([]);
   const [tales, setTales] = useState([]);
   const { auth, setAuth } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const storedAuth = localStorage.getItem('auth');
     if (storedAuth) {
       setAuth(storedAuth);
     }
-  }, [setAuth]);
+  }, []);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -60,9 +62,11 @@ const HomePage = () => {
     }
   }, [followees]);
 
-  if (auth === '') {
-    return <div>You need to login to view this page!</div>;  
-  }
+  useEffect(() => {
+    if (auth === '') {
+      navigate('/login');
+    }
+  }, [auth, navigate]);
 
   return (
     <>

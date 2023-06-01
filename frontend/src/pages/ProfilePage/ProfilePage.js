@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import axios from 'axios';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import AuthContext from "../../context/AuthProvider";
 import PageHeader from '../../components/PageHeader/PageHeader';
 import TaleCard from '../../components/TaleCard/TaleCard';
@@ -13,7 +13,15 @@ const ProfilePage = () => {
   const location = useLocation();
   const username = location.pathname.split('/users/')[1];
   const [isFollowed, setIsFollowed] = useState(false);
-  const { auth } = useContext(AuthContext);
+  const { auth, setAuth } = useContext(AuthContext);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const storedAuth = localStorage.getItem('auth');
+    if (storedAuth) {
+      setAuth(storedAuth);
+    }
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -40,9 +48,11 @@ const ProfilePage = () => {
     fetchData();
   }, [auth, username]);
 
-  if (auth === '') {
-    return <div>You need to login to view this page!</div>;  
-  }
+  useEffect(() => {
+    if (auth === '') {
+      navigate('/login');
+    }
+  }, [auth, navigate]);
 
   if (!user) {
     return <div>This user does not exist!</div>;
