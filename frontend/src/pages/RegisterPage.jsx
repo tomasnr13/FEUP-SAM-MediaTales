@@ -69,7 +69,7 @@ function RegisterPage() {
           </p>
         </section>
       ) : (
-        <section>
+        <section className='form-section'>
           <p className='header-text' style={{ fontFamily: 'CustomFont', backgroundColor: '#64C29B' }}>
             MediaTales
           </p>
