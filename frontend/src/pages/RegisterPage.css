@@ -3,6 +3,8 @@
   justify-content: center;
   align-items: center;
   height: 100vh;
+  border-radius: 50px;
+  background-color: #458973;
 }
 
 .header-text {

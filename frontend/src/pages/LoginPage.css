@@ -3,6 +3,9 @@
     justify-content: center;
     align-items: center;
     height: 100vh;
+    border-radius: 50px;
+    background-color: #64C29B;
+    color: white;
   }
   
   .header-text {
@@ -15,6 +18,9 @@
     background-color: #64C29B;
     color: white;
     border: none;
+    width: 100%;
+    padding: 2%;
+    border-radius: 5px;
   }
   
   .login:hover {

@@ -14,6 +14,7 @@ const ProfilePage = () => {
   const username = location.pathname.split('/users/')[1];
   const [isFollowed, setIsFollowed] = useState(false);
   const { auth, setAuth } = useContext(AuthContext);
+  const [ nfollowees, setNfollowees ] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -40,6 +41,8 @@ const ProfilePage = () => {
         
         const followees = followeesResponse.data.followees;
         setIsFollowed(followees.some((followee) => followee.id === userId));
+        console.log(followees[0])
+        setNfollowees(followees.length);
       } catch (error) {
         console.error(error);
       }
@@ -102,10 +105,17 @@ const ProfilePage = () => {
           <div className="attribute" id="bio">
             <p>{user.bio}</p>
           </div>
-          {username !== auth && (
+          {username !== auth ? (
             <button className='attribute' id='follow' onClick={handleFollow}>
               {isFollowed ? 'Unfollow' : 'Follow'}
             </button>
+          ) : (
+            <div>
+              <div className="attribute" id="followers">
+                <p>Followers: {nfollowees}</p>
+                <p>Following: {nfollowees}</p>
+              </div>
+            </div>
           )}
         </div>
         <div className="tales-container">

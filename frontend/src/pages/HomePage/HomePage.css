@@ -17,12 +17,13 @@
 .card {
     width: 300px;
     height: 450px;
-    margin-bottom: 20px; /* Add bottom margin for spacing */
+    margin-bottom: 20px; 
 }
 
 .btn {
     margin: 30px;
     background-color: #64C29B;
+    color: white;
 }
 
 .btn:hover {
