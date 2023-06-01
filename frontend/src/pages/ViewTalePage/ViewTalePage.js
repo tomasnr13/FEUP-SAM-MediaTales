@@ -33,7 +33,7 @@ const ViewTalePage = () => {
         console.log(taleComponentsResponse.data);
         setAuthUser(authResponse.data);
         setTale(taleResponse.data);
-        setComponents(taleComponentsResponse.data);
+        setComponents(taleComponentsResponse.data.reverse());
       } catch (error) {
         console.error(error);
       }

@@ -16,7 +16,6 @@ import shutil
 basedir = os.path.abspath(os.path.dirname(__file__))
 current_dir = os.path.dirname(os.path.abspath(__file__))
 
-
 database_path = os.path.join(basedir, '..', 'data', 'database.db')
 
 
@@ -377,10 +376,12 @@ class UserTalesResource(Resource):
    
 @api.route('/create-tale-component')
 class TaleComponentResource(Resource):
-   @api.expect(tale_component_model, validate=True)
+   count = 0
+
    def post(self):
       # Parse the request data
-      data = api.payload
+      data = request.form
+      file = request.files.get('file')
 
       # Create a new tale component object
       new_tale_component = TaleComponent(
@@ -389,39 +390,34 @@ class TaleComponentResource(Resource):
          tale_id=data.get('tale_id')
       )
 
-      if 'file' in data:
-         file_path = data['file']
-         if self.allowed_file(file_path):
-            # Get the original file name and extension
-            filename = secure_filename(str(data['tale_id']) + 'tale_component')  # Or use any desired filename
-            _, file_extension = os.path.splitext(file_path)
-
-            # Generate the destination file path with the correct extension
-            destination_path = os.path.join(TALE_FOLDER, filename + file_extension)
-
-            # Copy the image file from the source path to the destination path
-            shutil.copyfile(file_path, destination_path)
-
-            new_tale_component.file = destination_path
+      if file and self.allowed_file(file.filename):
+         filename = secure_filename(str(data['tale_id']) + 'tale_component')
+         _, file_extension = os.path.splitext(file.filename)
+         file.save(os.path.join(TALE_FOLDER, filename + str(self.count) + file_extension))
+         new_tale_component.file = filename + str(self.count) +  file_extension
 
       try:
          # Add the tale component to the database
          db.session.add(new_tale_component)
          db.session.commit()
+         self.count += 1
+
       except Exception as e:
          # Handle any errors that occurred during tale component creation
          return {'message': 'Failed to create tale component', 'error': str(e)}, 500
 
       # Return the created tale component in the response
       return {'message': 'Tale component created successfully', 'tale': new_tale_component.to_dict()}, 201
-   
+    
    def allowed_file(self, filename):
       return '.' in filename and \
             filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
    
 @app.route('/tale_files/<path:filename>')
 def serve_tale_file(filename):
-   return send_file(filename)
+   folder = 'tale_files'
+   path = os.path.join(folder, filename)
+   return send_file(path)
    
 @api.route('/tale-components/<int:tale_component_id>')
 class TaleComponentResource(Resource):

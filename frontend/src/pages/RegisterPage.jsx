@@ -34,6 +34,8 @@ function RegisterPage() {
     formData.append('password', password);
     formData.append('bio', bio);
     formData.append('picture', picture);
+
+    console.log(formData)
   
     axios.post('http://localhost:5000/register', formData)
       .then(response => {
