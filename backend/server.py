@@ -280,6 +280,25 @@ class UserFolloweesResource(Resource):
 
       return {'followees': followees_data}
 
+@api.route('/users/<int:user_id>/followers')
+class UserFollowersResource(Resource):
+   def get(self, user_id):
+      # Retrieve the user from the database
+      user = User.query.get(user_id)
+      if not user:
+         return {'message': 'User not found'}, 404
+
+      # Retrieve the followees of the user
+      followers = user.followers
+
+      # Prepare the response data
+      followers_data = []
+      for follower in followers:
+         followers_data.append({
+               'id': follower.followee_id,
+         })
+
+      return {'followers': followers_data}
    
 # TALE CRUD
 

@@ -15,6 +15,7 @@ const ProfilePage = () => {
   const [isFollowed, setIsFollowed] = useState(false);
   const { auth, setAuth } = useContext(AuthContext);
   const [ nfollowees, setNfollowees ] = useState(0);
+  const [ nfollowers, setNfollowers ] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -43,6 +44,7 @@ const ProfilePage = () => {
         setIsFollowed(followees.some((followee) => followee.id === userId));
         console.log(followees[0])
         setNfollowees(followees.length);
+        setNfollowers(followees.length);
       } catch (error) {
         console.error(error);
       }
@@ -113,7 +115,7 @@ const ProfilePage = () => {
             <div>
               <div className="attribute" id="followers">
                 <p>Followers: {nfollowees}</p>
-                <p>Following: {nfollowees}</p>
+                <p>Following: {nfollowers}</p>
               </div>
             </div>
           )}
