@@ -41,6 +41,7 @@ function RegisterPage() {
         console.log(userName)
         setAuth(userName);
         setSuccess(true);
+        navigate('/');
       })
       .catch(error => {
         console.error(error);

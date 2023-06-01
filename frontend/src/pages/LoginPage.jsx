@@ -12,10 +12,6 @@ function LoginPage() {
   const { auth, setAuth } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    console.log(auth);
-  }, [auth]);
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -32,11 +28,11 @@ function LoginPage() {
       });
       console.log(response.data); // Handle the response from the server
       const userName = response.data.username;
-      console.log(userName);
+      console.log("user: "+userName);
       setAuth(userName);
-      console.log(auth);
+      console.log("auth: "+auth);
       setSuccess(true);
-      navigate(`/users/${userName}`);
+      navigate('/');
     } catch (error) {
       console.error(error); // Handle any errors
     }
