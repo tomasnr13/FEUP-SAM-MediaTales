@@ -27,31 +27,25 @@ function RegisterPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+  
     const formData = new FormData();
     formData.append('username', username);
     formData.append('email', email);
     formData.append('password', password);
     formData.append('bio', bio);
-    formData.append('picture', "C:/Users/Vasco/Downloads/cover3.jpg");
-
-    try {
-      console.log(formToJSON(formData))
-      const response = await axios.post(`http://localhost:5000/register`, formToJSON(formData), {
-        headers: {
-          'Content-Type': 'application/json'
-        }
+    formData.append('picture', picture);
+  
+    axios.post('http://localhost:5000/register', formData)
+      .then(response => {
+        const userName = response.data.user.username;
+        console.log(userName)
+        setAuth(userName);
+        setSuccess(true);
+      })
+      .catch(error => {
+        console.error(error);
       });
-
-      console.log(response.data); // Handle the response from the server
-      const userName = response.data.user.username;
-      console.log(userName)
-      setAuth(userName);
-      setSuccess(true);
-    } catch (error) {
-      console.error(error); // Handle any errors
-    }
-  };
+  };;
 
   const handlePictureChange = (e) => {
     const file = e.target.files[0];
@@ -69,7 +63,7 @@ function RegisterPage() {
           </p>
         </section>
       ) : (
-        <section>
+        <section className='form-section'>
           <p className='header-text' style={{ fontFamily: 'CustomFont', backgroundColor: '#64C29B' }}>
             MediaTales
           </p>
